@@ -1,0 +1,44 @@
+<aside class="sidebar">
+  <a
+    class="brand"
+    routerLink="/dashboard"
+    [attr.title]="collapsed() ? ('app.name' | t) : null"
+    (click)="navigate.emit()"
+  >
+    <span class="brand-logo">
+      <img [src]="brand.logoUrl" [alt]="brand.logoAlt" class="brand-logo-img" />
+    </span>
+    <span class="brand-text">
+      <strong>{{ 'app.name' | t }}</strong>
+      <small>{{ 'app.tagline' | t }}</small>
+    </span>
+  </a>
+
+  <nav class="nav-scroll" aria-label="Main navigation">
+    @for (section of sections(); track section.titleKey) {
+      <div class="nav-section">
+        <span class="nav-section-title">{{ section.titleKey | t }}</span>
+        @for (item of section.items; track item.route) {
+          <a
+            class="nav-item"
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: !!item.exact }"
+            [title]="collapsed() ? (item.labelKey | t) : ''"
+            (click)="navigate.emit()"
+          >
+            <i class="bi" [class]="item.icon"></i>
+            <span class="nav-label">{{ item.labelKey | t }}</span>
+          </a>
+        }
+      </div>
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="help-card">
+      <i class="bi bi-shield-check"></i>
+      <span class="nav-label">HMS v1.0 · Secure</span>
+    </div>
+  </div>
+</aside>

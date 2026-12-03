@@ -1,0 +1,108 @@
+<div class="auth-page">
+  <!-- Hero -->
+  <section class="auth-hero" aria-hidden="true">
+    <img class="hero-img" src="images/auth-hero.png" alt="" />
+    <div class="hero-overlay"></div>
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+
+    <div class="hero-top">
+      <div class="hero-brand">
+        <span class="logo">
+          <img src="/images/Logo.png" alt="IsDBCare Hospital Logo" class="brand-logo-img" />
+        </span>
+        <span>{{ 'app.name' | t }}</span>
+      </div>
+    </div>
+
+    <div class="hero-content fade-in-up">
+      <h2>{{ 'auth.heroTitle' | t }}</h2>
+      <p>{{ 'auth.heroText' | t }}</p>
+      <ul class="hero-features stagger">
+        <li><i class="bi bi-shield-lock"></i>{{ 'auth.feature1' | t }}</li>
+        <li><i class="bi bi-calendar2-check"></i>{{ 'auth.feature2' | t }}</li>
+        <li><i class="bi bi-receipt"></i>{{ 'auth.feature3' | t }}</li>
+      </ul>
+    </div>
+
+    <div class="hero-bottom hero-stats">
+      <div class="hero-stat"><strong>14+</strong><span>Modules</span></div>
+      <div class="hero-stat"><strong>8</strong><span>User roles</span></div>
+      <div class="hero-stat"><strong>24/7</strong><span>Care</span></div>
+    </div>
+  </section>
+
+  <!-- Form -->
+  <section class="auth-form-side">
+    <div class="auth-toolbar">
+      <a routerLink="/home" class="btn btn-sm btn-soft-secondary rounded-pill me-auto">
+        <i class="bi bi-arrow-left me-1"></i>{{ i18n.isBangla() ? 'হোমপেজে ফিরে যান' : 'Back to Homepage' }}
+      </a>
+      <div class="lang-switch">
+        <button type="button" [class.active]="i18n.lang() === 'en'" (click)="i18n.setLang('en')">EN</button>
+        <button type="button" [class.active]="i18n.lang() === 'bn'" (click)="i18n.setLang('bn')">বাং</button>
+      </div>
+      <button class="btn btn-icon btn-soft-secondary" (click)="theme.toggle()" [attr.aria-label]="'layout.toggleTheme' | t">
+        <i class="bi" [class.bi-moon-stars-fill]="theme.mode() === 'light'" [class.bi-sun-fill]="theme.mode() === 'dark'"></i>
+      </button>
+    </div>
+
+    <div class="auth-form-wrap">
+      <div class="auth-card fade-in-up">
+        <div class="d-lg-none mb-4 d-flex align-items-center gap-2">
+          <span class="mobile-auth-logo">
+            <img src="/images/Logo.png" alt="IsDBCare Hospital Logo" class="brand-logo-img" />
+          </span>
+          <strong class="font-display fs-5">{{ 'app.name' | t }}</strong>
+        </div>
+
+        <h1>{{ 'auth.welcomeBack' | t }} 👋</h1>
+        <p class="sub">{{ 'auth.loginSubtitle' | t }}</p>
+
+        @if (error()) {
+          <div class="alert-soft mb-3" role="alert"><i class="bi bi-exclamation-circle"></i><span>{{ error() }}</span></div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="login-email">{{ 'auth.email' | t }}</label>
+            <div class="input-icon">
+              <i class="bi bi-envelope"></i>
+              <input id="login-email" type="email" class="form-control" formControlName="email" autocomplete="email"
+                     placeholder="name@hospital.com" [class.is-invalid]="invalid(form.controls.email)" />
+            </div>
+            <app-field-error [control]="form.controls.email" />
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label" for="login-password">{{ 'auth.password' | t }}</label>
+            <div class="input-icon">
+              <i class="bi bi-lock"></i>
+              <input id="login-password" [type]="showPass() ? 'text' : 'password'" class="form-control" formControlName="password"
+                     autocomplete="current-password" placeholder="••••••••" [class.is-invalid]="invalid(form.controls.password)" />
+              <button type="button" class="toggle-pass" (click)="showPass.set(!showPass())" tabindex="-1">
+                <i class="bi" [class.bi-eye]="!showPass()" [class.bi-eye-slash]="showPass()"></i>
+              </button>
+            </div>
+            <app-field-error [control]="form.controls.password" />
+          </div>
+
+          <button type="submit" id="btn-login" class="btn btn-gradient w-100 btn-submit" [disabled]="loading()">
+            @if (loading()) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            } @else {
+              <i class="bi bi-box-arrow-in-right me-2"></i>
+            }
+            {{ 'auth.login' | t }}
+          </button>
+        </form>
+
+        <div class="divider-text">{{ 'auth.noAccount' | t }}</div>
+        <a routerLink="/register" id="link-register" class="btn btn-outline-primary w-100 btn-submit">
+          <i class="bi bi-person-plus me-2"></i>{{ 'auth.signUp' | t }}
+        </a>
+      </div>
+    </div>
+  </section>
+</div>

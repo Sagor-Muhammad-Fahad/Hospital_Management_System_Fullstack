@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="bgFemale" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <clipPath id="circleClipFemale">
+      <circle cx="100" cy="100" r="96"/>
+    </clipPath>
+  </defs>
+  <circle cx="100" cy="100" r="96" fill="url(#bgFemale)"/>
+  <g clip-path="url(#circleClipFemale)">
+    <!-- Shoulders / White Lab Coat -->
+    <path d="M26 205 C30 150, 64 134, 100 134 C136 134, 170 150, 174 205 Z" fill="#ffffff"/>
+    <!-- Coat Lapels -->
+    <path d="M75 136 L94 182 L68 182 Z" fill="#f1f5f9"/>
+    <path d="M125 136 L106 182 L132 182 Z" fill="#f1f5f9"/>
+    <!-- Modest Hijab / Headscarf Drape -->
+    <path d="M58 78 C58 38, 78 32, 100 32 C122 32, 142 38, 142 78 C142 115, 130 148, 100 156 C70 148, 58 115, 58 78 Z" fill="#312e81"/>
+    <!-- Inner Hijab Cap -->
+    <path d="M72 62 C82 52, 118 52, 128 62 C122 50, 78 50, 72 62 Z" fill="#4338ca"/>
+    <!-- Faceless Face Oval (No-Look) -->
+    <ellipse cx="100" cy="82" rx="27" ry="33" fill="#f3cbb2"/>
+    <!-- Stethoscope around coat -->
+    <path d="M74 140 C70 165, 80 180, 92 184" fill="none" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M126 140 C130 165, 120 176, 114 180" fill="none" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="114" cy="182" r="7" fill="#64748b" stroke="#1e293b" stroke-width="2"/>
+    <circle cx="114" cy="182" r="3" fill="#cbd5e1"/>
+  </g>
+  <circle cx="100" cy="100" r="96" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.4"/>
+</svg>

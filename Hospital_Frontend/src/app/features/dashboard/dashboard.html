@@ -1,0 +1,350 @@
+<div class="fade-in-up">
+  <!-- Hero welcome bar -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h1 class="page-title mb-1">
+        <span class="page-icon"><i class="bi bi-grid-1x2"></i></span>
+        <span>{{ 'dashboard.title' | t }}</span>
+      </h1>
+      <p class="text-muted-2 mb-0">{{ i18n.translateText(now | date: 'EEEE, MMMM d, y') }}</p>
+    </div>
+    @if (isStaff()) {
+      <div class="d-flex gap-2 flex-wrap">
+        <a
+          routerLink="/patients/new"
+          class="btn btn-outline-primary btn-sm d-none d-md-inline-flex align-items-center gap-1"
+        >
+          <i class="bi bi-person-plus"></i> {{ 'nav.newPatient' | t }}
+        </a>
+        <a
+          routerLink="/appointments/new"
+          class="btn btn-gradient btn-sm d-inline-flex align-items-center gap-1"
+        >
+          <i class="bi bi-calendar2-plus"></i> {{ 'dashboard.newAppointment' | t }}
+        </a>
+      </div>
+    }
+  </div>
+
+  @if (loading()) {
+    <div class="row g-4">
+      @for (_ of [1, 2, 3, 4]; track $index) {
+        <div class="col-sm-6 col-xl-3">
+          <div class="skeleton-card card hms-card p-4" style="height: 110px"></div>
+        </div>
+      }
+    </div>
+  } @else {
+    <!-- Finance Stats (Admin / Accountant) -->
+    @if (isFinance()) {
+      <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-xl-3">
+          <app-stat-card
+            icon="bi-cash-coin"
+            color="success"
+            [label]="'dashboard.todayRevenue' | t"
+            [value]="money(billing()?.todaysRevenue)"
+          />
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <app-stat-card
+            icon="bi-graph-up-arrow"
+            color="primary"
+            [label]="'dashboard.monthRevenue' | t"
+            [value]="money(billing()?.thisMonthRevenue)"
+          />
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <app-stat-card
+            icon="bi-exclamation-circle"
+            color="warning"
+            [label]="'dashboard.outstanding' | t"
+            [value]="money(billing()?.totalOutstanding)"
+          />
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <app-stat-card
+            icon="bi-receipt"
+            color="info"
+            [label]="'dashboard.unpaidBills' | t"
+            [value]="billing()?.unpaidBillCount ?? 0 | bnNum"
+          />
+        </div>
+      </div>
+    }
+
+    <!-- Operational Stats (Staff) -->
+    @if (isStaff()) {
+      <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-xl-3">
+          <app-stat-card
+            icon="bi-people-fill"
+            color="primary"
+            [label]="'dashboard.totalPatients' | t"
+            [value]="counts().patients | bnNum"
+            routerLink="/patients"
+          />
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <app-stat-card
+            icon="bi-person-badge-fill"
+            color="success"
+            [label]="'dashboard.availableDoctors' | t"
+            [value]="counts().doctors | bnNum"
+            routerLink="/doctors"
+          />
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <app-stat-card
+            icon="bi-hospital-fill"
+            color="info"
+            [label]="'dashboard.availableBeds' | t"
+            [value]="counts().beds | bnNum"
+            routerLink="/ward/beds"
+          />
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <app-stat-card
+            icon="bi-building"
+            color="purple"
+            [label]="'dashboard.departments' | t"
+            [value]="counts().departments | bnNum"
+            routerLink="/departments"
+          />
+        </div>
+      </div>
+    }
+
+    <!-- Charts row -->
+    @if (isFinance() && daily().length) {
+      <div class="row g-4 mb-4">
+        <div class="col-xl-8">
+          <div class="card hms-card h-100">
+            <div
+              class="card-header border-0 pb-0 d-flex justify-content-between align-items-center"
+            >
+              <h6 class="fw-semibold mb-0">
+                <i class="bi bi-bar-chart-line me-2 text-primary"></i
+                >{{ 'dashboard.revenueChart' | t }}
+              </h6>
+            </div>
+            <div class="card-body pt-2">
+              <app-chart
+                type="bar"
+                [labels]="revenueLabels()"
+                [datasets]="revenueSets()"
+                [height]="260"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-4">
+          <div class="card hms-card h-100">
+            <div class="card-header border-0 pb-0">
+              <h6 class="fw-semibold mb-0">
+                <i class="bi bi-pie-chart me-2 text-primary"></i
+                >{{ 'dashboard.paymentMethods' | t }}
+              </h6>
+            </div>
+            <div class="card-body pt-2 d-flex align-items-center justify-content-center">
+              <app-chart
+                type="doughnut"
+                [labels]="methodLabels()"
+                [datasets]="methodSets()"
+                [height]="220"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Alerts row -->
+    @if (counts().lowStock > 0 || counts().pendingLab > 0) {
+      <div class="row g-3 mb-4">
+        @if (counts().lowStock > 0) {
+          <div class="col-md-6">
+            <div
+              class="alert alert-warning d-flex align-items-center gap-3 mb-0 rounded-3 shadow-sm"
+            >
+              <i class="bi bi-capsule fs-4"></i>
+              <div>
+                <strong>{{ 'dashboard.lowStock' | t }}</strong>
+                <div class="small">
+                  {{ counts().lowStock | bnNum }} {{ 'dashboard.lowStockItems' | t }}
+                </div>
+              </div>
+              <a routerLink="/pharmacy" class="btn btn-warning btn-sm ms-auto">{{
+                'common.view' | t
+              }}</a>
+            </div>
+          </div>
+        }
+        @if (counts().pendingLab > 0) {
+          <div class="col-md-6">
+            <div class="alert alert-info d-flex align-items-center gap-3 mb-0 rounded-3 shadow-sm">
+              <i class="bi bi-eyedropper fs-4"></i>
+              <div>
+                <strong>{{ 'dashboard.pendingLab' | t }}</strong>
+                <div class="small">
+                  {{ counts().pendingLab | bnNum }} {{ 'dashboard.pendingLabWaiting' | t }}
+                </div>
+              </div>
+              <a routerLink="/lab/orders" class="btn btn-info btn-sm ms-auto text-white">{{
+                'common.view' | t
+              }}</a>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Today's Appointments + Recent Patients (Staff only) -->
+    @if (isStaff()) {
+      <div class="row g-4">
+        <div class="col-xl-7">
+          <div class="card hms-card">
+            <div
+              class="card-header border-0 pb-0 d-flex justify-content-between align-items-center"
+            >
+              <h6 class="fw-semibold mb-0">
+                <i class="bi bi-calendar2-check me-2 text-primary"></i
+                >{{ 'dashboard.todayAppointments' | t }}
+              </h6>
+              <a routerLink="/appointments" class="btn btn-sm btn-link text-muted-2 p-0"
+                >{{ 'common.viewAll' | t }} <i class="bi bi-arrow-right"></i
+              ></a>
+            </div>
+            <div class="card-body p-0">
+              @if (!today().length) {
+                <div class="text-center py-5 text-muted-2">
+                  <i class="bi bi-calendar-x fs-1 d-block mb-2 opacity-30"></i>
+                  {{ 'dashboard.noAppointmentsToday' | t }}
+                </div>
+              } @else {
+                <div class="table-responsive">
+                  <table class="table hms-table mb-0">
+                    <thead>
+                      <tr>
+                        <th>{{ 'common.patient' | t }}</th>
+                        <th>{{ 'common.doctor' | t }}</th>
+                        <th>{{ 'common.time' | t }}</th>
+                        <th>{{ 'common.status' | t }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (a of today().slice(0, 8); track a.appointmentId) {
+                        <tr>
+                          <td>
+                            <div class="d-flex align-items-center gap-2">
+                              <div
+                                class="avatar-sm rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                                style="
+                                  width: 32px;
+                                  height: 32px;
+                                  font-size: 0.75rem;
+                                  background: var(--hms-gradient);
+                                "
+                              >
+                                {{ initials(cleanName(a.patientName)) }}
+                              </div>
+                              <span class="fw-medium">{{ i18n.translateText(cleanName(a.patientName)) }}</span>
+                            </div>
+                          </td>
+                          <td class="text-muted-2 small">{{ i18n.translateText(cleanName(a.doctorName)) }}</td>
+                          <td class="small">{{ time(a.appointmentTime) }}</td>
+                          <td><app-status-badge [status]="a.status" context="appointment" /></td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Patients -->
+        <div class="col-xl-5">
+          <div class="card hms-card">
+            <div
+              class="card-header border-0 pb-0 d-flex justify-content-between align-items-center"
+            >
+              <h6 class="fw-semibold mb-0">
+                <i class="bi bi-person-plus me-2 text-primary"></i
+                >{{ 'dashboard.recentPatients' | t }}
+              </h6>
+              <a routerLink="/patients" class="btn btn-sm btn-link text-muted-2 p-0"
+                >{{ 'common.viewAll' | t }} <i class="bi bi-arrow-right"></i
+              ></a>
+            </div>
+            <div class="card-body p-0">
+              @if (!recent().length) {
+                <div class="text-center py-5 text-muted-2">
+                  <i class="bi bi-people fs-1 d-block mb-2 opacity-30"></i>
+                  {{ 'dashboard.noRecentPatients' | t }}
+                </div>
+              } @else {
+                <ul class="list-group list-group-flush">
+                  @for (p of recent(); track p.patientId) {
+                    <li class="list-group-item px-4 py-3 d-flex align-items-center gap-3">
+                      <div
+                        class="avatar-sm rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+                        style="
+                          width: 36px;
+                          height: 36px;
+                          font-size: 0.8rem;
+                          background: var(--hms-gradient-alt);
+                        "
+                      >
+                        {{ initials(cleanName(p.firstName + ' ' + p.lastName)) }}
+                      </div>
+                      <div class="flex-grow-1 min-w-0">
+                        <div class="fw-medium text-truncate">
+                          {{ i18n.translateText(cleanName(p.firstName + ' ' + p.lastName)) }}
+                        </div>
+                        <div class="text-muted-2 small">{{ p.phoneNumber | bnNum }}</div>
+                      </div>
+                      <div class="text-muted-2 small text-end">
+                        {{ i18n.translateText(p.registeredAt | date: 'MMM d') }}
+                      </div>
+                    </li>
+                  }
+                </ul>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    } @else if (!isFinance()) {
+      <!-- Regular User Portal Quick Actions -->
+      <div class="card hms-card p-4 p-lg-5 text-center">
+        <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-4 text-white"
+             style="width: 64px; height: 64px; background: var(--hms-gradient); font-size: 1.8rem;">
+          <i class="bi bi-calendar2-check-fill"></i>
+        </div>
+        <h4 class="fw-bold mb-2">Welcome to IsDBCare Hospital Portal</h4>
+        <p class="text-muted-2 mx-auto mb-4" style="max-width: 540px;">
+          Book an appointment with our specialist consultants, register a new patient, or explore our departments and doctors.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-3">
+          <a routerLink="/appointments/new" class="btn btn-gradient px-4 rounded-pill">
+            <i class="bi bi-calendar2-plus me-2"></i>Book an Appointment
+          </a>
+          <a routerLink="/patients/new" class="btn btn-outline-primary px-4 rounded-pill">
+            <i class="bi bi-person-plus me-2"></i>New Patient Registration
+          </a>
+          <a routerLink="/online-report" class="btn btn-outline-primary px-4 rounded-pill">
+            <i class="bi bi-file-earmark-check me-2"></i>{{ 'nav.onlineReport' | t }}
+          </a>
+          <a routerLink="/doctors" class="btn btn-soft-secondary px-4 rounded-pill">
+            <i class="bi bi-person-badge me-2"></i>Browse Specialist Doctors
+          </a>
+          <a routerLink="/home" class="btn btn-light border px-4 rounded-pill">
+            <i class="bi bi-globe2 me-2"></i>Hospital Homepage
+          </a>
+        </div>
+      </div>
+    }
+  }
+</div>

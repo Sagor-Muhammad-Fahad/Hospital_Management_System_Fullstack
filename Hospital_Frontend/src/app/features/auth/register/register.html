@@ -1,0 +1,143 @@
+<div class="auth-page">
+  <section class="auth-hero" aria-hidden="true">
+    <img class="hero-img" src="images/auth-hero.png" alt="" />
+    <div class="hero-overlay"></div>
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="hero-top">
+      <div class="hero-brand">
+        <span class="logo">
+          <img src="/images/Logo.png" alt="IsDBCare Hospital Logo" class="brand-logo-img" />
+        </span>
+        <span>{{ 'app.name' | t }}</span>
+      </div>
+    </div>
+    <div class="hero-content fade-in-up">
+      <h2>{{ 'auth.heroTitle' | t }}</h2>
+      <p>{{ 'auth.heroText' | t }}</p>
+      <ul class="hero-features stagger">
+        <li><i class="bi bi-shield-lock"></i>{{ 'auth.feature1' | t }}</li>
+        <li><i class="bi bi-calendar2-check"></i>{{ 'auth.feature2' | t }}</li>
+        <li><i class="bi bi-receipt"></i>{{ 'auth.feature3' | t }}</li>
+      </ul>
+    </div>
+    <div class="hero-bottom"></div>
+  </section>
+
+  <section class="auth-form-side">
+    <div class="auth-toolbar">
+      <a routerLink="/home" class="btn btn-sm btn-soft-secondary rounded-pill me-auto">
+        <i class="bi bi-arrow-left me-1"></i>{{ i18n.isBangla() ? 'হোমপেজে ফিরে যান' : 'Back to Homepage' }}
+      </a>
+      <div class="lang-switch">
+        <button type="button" [class.active]="i18n.lang() === 'en'" (click)="i18n.setLang('en')">EN</button>
+        <button type="button" [class.active]="i18n.lang() === 'bn'" (click)="i18n.setLang('bn')">বাং</button>
+      </div>
+      <button class="btn btn-icon btn-soft-secondary" (click)="theme.toggle()" [attr.aria-label]="'layout.toggleTheme' | t">
+        <i class="bi" [class.bi-moon-stars-fill]="theme.mode() === 'light'" [class.bi-sun-fill]="theme.mode() === 'dark'"></i>
+      </button>
+    </div>
+
+    <div class="auth-form-wrap">
+      <div class="auth-card fade-in-up" style="max-width: 480px">
+        <div class="d-lg-none mb-3 d-flex align-items-center gap-2">
+          <span class="mobile-auth-logo">
+            <img src="/images/Logo.png" alt="IsDBCare Hospital Logo" class="brand-logo-img" />
+          </span>
+          <strong class="font-display fs-5">{{ 'app.name' | t }}</strong>
+        </div>
+        <h1>{{ 'auth.createAccount' | t }}</h1>
+        <p class="sub">{{ 'auth.registerSubtitle' | t }}</p>
+
+        @if (error()) {
+          <div class="alert-soft mb-3" role="alert"><i class="bi bi-exclamation-circle"></i><span>{{ error() }}</span></div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label" for="reg-username">{{ 'auth.username' | t }}<span class="req">*</span></label>
+              <div class="input-icon">
+                <i class="bi bi-person"></i>
+                <input id="reg-username" class="form-control" formControlName="username" autocomplete="username"
+                       [class.is-invalid]="invalid(form.controls.username)" />
+              </div>
+              <app-field-error [control]="form.controls.username" />
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="reg-phone">{{ 'auth.phone' | t }}<span class="req">*</span></label>
+              <div class="input-icon">
+                <i class="bi bi-telephone"></i>
+                <input id="reg-phone" class="form-control" formControlName="phoneNumber" maxlength="11" placeholder="01XXXXXXXXX"
+                       inputmode="numeric" [class.is-invalid]="invalid(form.controls.phoneNumber)" />
+              </div>
+              <app-field-error [control]="form.controls.phoneNumber" />
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="reg-email">{{ 'auth.email' | t }}<span class="req">*</span></label>
+              <div class="input-icon">
+                <i class="bi bi-envelope"></i>
+                <input id="reg-email" type="email" class="form-control" formControlName="email" autocomplete="email"
+                       placeholder="name@example.com" [class.is-invalid]="invalid(form.controls.email)" />
+              </div>
+              <app-field-error [control]="form.controls.email" />
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="reg-password">{{ 'auth.password' | t }}<span class="req">*</span></label>
+              <div class="input-icon">
+                <i class="bi bi-lock"></i>
+                <input id="reg-password" [type]="showPass() ? 'text' : 'password'" class="form-control" formControlName="password"
+                       autocomplete="new-password" [class.is-invalid]="invalid(form.controls.password)" />
+                <button type="button" class="toggle-pass" (click)="showPass.set(!showPass())" tabindex="-1">
+                  <i class="bi" [class.bi-eye]="!showPass()" [class.bi-eye-slash]="showPass()"></i>
+                </button>
+              </div>
+              <app-field-error [control]="form.controls.password" [messages]="passwordMessages()" />
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="reg-confirm">{{ 'auth.confirmPassword' | t }}<span class="req">*</span></label>
+              <div class="input-icon">
+                <i class="bi bi-lock-fill"></i>
+                <input id="reg-confirm" [type]="showPass() ? 'text' : 'password'" class="form-control" formControlName="confirmPassword"
+                       autocomplete="new-password"
+                       [class.is-invalid]="invalid(form.controls.confirmPassword) || (form.hasError('mismatch') && form.controls.confirmPassword.touched)" />
+              </div>
+              <app-field-error [control]="form.controls.confirmPassword" />
+              @if (form.hasError('mismatch') && form.controls.confirmPassword.touched) {
+                <div class="invalid-feedback d-block">{{ 'auth.passwordMismatch' | t }}</div>
+              }
+            </div>
+            <div class="col-12">
+              <small class="text-muted-2"><i class="bi bi-info-circle me-1"></i>{{ 'auth.passwordHint' | t }}</small>
+            </div>
+            <div class="col-12">
+              <label class="form-label" for="reg-lang">{{ 'auth.preferredLanguage' | t }}</label>
+              <div class="input-icon">
+                <i class="bi bi-translate"></i>
+                <select id="reg-lang" class="form-select" formControlName="preferredLanguage">
+                  <option [ngValue]="Lang.Bangla">বাংলা</option>
+                  <option [ngValue]="Lang.English">English</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-register" class="btn btn-gradient w-100 btn-submit mt-4" [disabled]="loading()">
+            @if (loading()) {
+              <span class="spinner-border spinner-border-sm me-2"></span>
+            } @else {
+              <i class="bi bi-person-check me-2"></i>
+            }
+            {{ 'auth.register' | t }}
+          </button>
+        </form>
+
+        <p class="text-center mt-4 mb-0 text-muted-2">
+          {{ 'auth.haveAccount' | t }}
+          <a routerLink="/login" id="link-login" class="fw-semibold">{{ 'auth.signIn' | t }}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</div>

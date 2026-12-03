@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="bgMale" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <clipPath id="circleClipMale">
+      <circle cx="100" cy="100" r="96"/>
+    </clipPath>
+  </defs>
+  <circle cx="100" cy="100" r="96" fill="url(#bgMale)"/>
+  <g clip-path="url(#circleClipMale)">
+    <!-- Shoulders / White Lab Coat -->
+    <path d="M25 205 C28 148, 62 132, 100 132 C138 132, 172 148, 175 205 Z" fill="#ffffff"/>
+    <!-- Inner Scrub / Shirt & Tie -->
+    <polygon points="82,132 100,175 118,132" fill="#e0f2fe"/>
+    <polygon points="96,138 104,138 106,168 100,175 94,168" fill="#0284c7"/>
+    <!-- Coat Lapels -->
+    <path d="M76 133 L95 178 L70 178 Z" fill="#f1f5f9"/>
+    <path d="M124 133 L105 178 L130 178 Z" fill="#f1f5f9"/>
+    <!-- Neck -->
+    <rect x="86" y="108" width="28" height="30" rx="10" fill="#e6b89c"/>
+    <!-- Faceless Head (No-Look) -->
+    <ellipse cx="100" cy="78" rx="33" ry="38" fill="#f1c6ab"/>
+    <!-- Minimalist Hair Silhouette -->
+    <path d="M67 74 C65 44, 82 34, 102 34 C122 34, 136 46, 133 74 C130 56, 118 48, 100 48 C80 48, 70 57, 67 74 Z" fill="#1e293b"/>
+    <!-- Stethoscope around neck -->
+    <path d="M76 135 C72 162, 82 178, 95 182" fill="none" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M124 135 C128 162, 118 175, 112 178" fill="none" stroke="#334155" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="112" cy="180" r="7" fill="#64748b" stroke="#1e293b" stroke-width="2"/>
+    <circle cx="112" cy="180" r="3" fill="#cbd5e1"/>
+  </g>
+  <circle cx="100" cy="100" r="96" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.4"/>
+</svg>

@@ -1,0 +1,145 @@
+@use 'sass:math';
+
+/* Shared styles for Login & Register (split-screen hero + form). */
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+}
+
+/* ---------- Hero ---------- */
+.auth-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #fff;
+  background: linear-gradient(150deg, #042f2e 0%, #0b3b5a 50%, #1e1b4b 100%);
+}
+.hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.35;
+  mix-blend-mode: luminosity;
+}
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, rgba(4, 47, 46, 0.85) 0%, rgba(11, 59, 90, 0.55) 50%, rgba(30, 27, 75, 0.9) 100%);
+}
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.55;
+  animation: float 12s ease-in-out infinite;
+}
+.blob.b1 { width: 340px; height: 340px; background: #14b8a6; top: -80px; left: -60px; }
+.blob.b2 { width: 280px; height: 280px; background: #6366f1; bottom: -60px; right: -40px; animation-delay: -4s; }
+.blob.b3 { width: 200px; height: 200px; background: #0ea5e9; top: 45%; left: 55%; animation-delay: -8s; }
+@keyframes float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(30px, -30px) scale(1.08); }
+}
+
+.hero-top, .hero-content, .hero-bottom { position: relative; z-index: 1; }
+.hero-brand { display: flex; align-items: center; gap: 0.75rem; font-family: 'Outfit', 'Hind Siliguri', sans-serif; font-size: 1.3rem; font-weight: 700; }
+.hero-brand .logo {
+  width: 46px; height: 46px; border-radius: 14px; padding: 5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%); border: 1px solid rgba(94, 234, 212, 0.35);
+  box-shadow: 0 8px 20px -6px rgba(20, 184, 166, 0.5);
+}
+.mobile-auth-logo {
+  width: 40px; height: 40px; border-radius: 11px; padding: 4px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%); border: 1px solid rgba(15, 157, 148, 0.25);
+  box-shadow: 0 4px 12px -4px rgba(15, 157, 148, 0.3);
+}
+.brand-logo-img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+}
+.hero-content h2 { font-size: clamp(2rem, 3.2vw, 3rem); font-weight: 700; line-height: 1.15; max-width: 520px; }
+.hero-content p { color: rgba(255, 255, 255, 0.78); max-width: 480px; font-size: 1.02rem; margin: 1rem 0 2rem; }
+.hero-features { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.85rem; }
+.hero-features li { display: flex; align-items: center; gap: 0.75rem; font-weight: 500; }
+.hero-features i {
+  width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.18); color: #5eead4;
+}
+.hero-stats { display: flex; gap: 1rem; flex-wrap: wrap; }
+.hero-stat {
+  padding: 0.9rem 1.1rem; border-radius: 14px; min-width: 120px;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(10px);
+}
+.hero-stat strong { display: block; font-family: 'Outfit', sans-serif; font-size: 1.4rem; }
+.hero-stat span { font-size: 0.78rem; color: rgba(255, 255, 255, 0.7); }
+
+/* ---------- Form side ---------- */
+.auth-form-side {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 2rem;
+  background: var(--hms-surface);
+}
+.auth-toolbar { display: flex; justify-content: flex-end; gap: 0.5rem; }
+.auth-form-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 2rem 0; }
+.auth-card { width: 100%; max-width: 430px; }
+.auth-card h1 { font-size: 2rem; margin-bottom: 0.35rem; }
+.auth-card .sub { color: var(--hms-text-muted); margin-bottom: 2rem; }
+
+.input-icon { position: relative; }
+.input-icon > i:first-child {
+  position: absolute; left: 0.95rem; top: 50%; transform: translateY(-50%);
+  color: var(--hms-text-muted); pointer-events: none; z-index: 2;
+}
+.input-icon > .form-control, .input-icon > .form-select { padding-left: 2.6rem; height: 48px; }
+.input-icon .toggle-pass {
+  position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%);
+  border: none; background: none; color: var(--hms-text-muted); padding: 0.35rem 0.5rem; z-index: 2;
+}
+.btn-submit { height: 50px; font-size: 1rem; font-weight: 600; }
+
+.lang-switch { display: inline-flex; padding: 3px; border-radius: 11px; background: rgba(100, 116, 139, 0.12); }
+.lang-switch button {
+  border: none; background: none; padding: 0.3rem 0.65rem; border-radius: 8px; font-size: 0.8rem;
+  font-weight: 600; color: var(--hms-text-muted);
+}
+.lang-switch button.active { background: var(--hms-surface); color: var(--hms-primary); box-shadow: var(--hms-shadow-sm); }
+
+.divider-text { display: flex; align-items: center; gap: 1rem; color: var(--hms-text-muted); font-size: 0.85rem; margin: 1.5rem 0; }
+.divider-text::before, .divider-text::after { content: ''; flex: 1; height: 1px; background: var(--hms-border); }
+
+.alert-soft {
+  border-radius: 12px; padding: 0.75rem 1rem; font-size: 0.88rem; display: flex; gap: 0.6rem; align-items: flex-start;
+  background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.2);
+  animation: shake 0.4s ease;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+@media (max-width: 991.98px) {
+  .auth-page { grid-template-columns: 1fr; }
+  .auth-hero { display: none; }
+  .auth-form-side { padding: 1.25rem; }
+}
+
+@media (max-width: 575.98px) {
+  .auth-form-side { padding: 1rem 0.9rem; }
+  .auth-toolbar { flex-wrap: wrap; gap: 0.4rem; }
+  .auth-form-wrap { padding: 1.25rem 0; }
+  .auth-card h1 { font-size: 1.6rem; }
+  .auth-card .sub { margin-bottom: 1.35rem; font-size: 0.92rem; }
+  .btn-submit { height: 46px; font-size: 0.95rem; }
+}

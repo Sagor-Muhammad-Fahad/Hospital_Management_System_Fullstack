@@ -1,0 +1,137 @@
+<header class="topbar glass">
+  <button class="btn btn-icon btn-soft-secondary" id="btn-toggle-sidebar" (click)="toggleSidebar.emit()" [attr.aria-label]="'layout.collapse' | t">
+    <i class="bi bi-list fs-5"></i>
+  </button>
+
+  <div class="greeting d-none d-xl-flex align-items-baseline gap-1">
+    <small class="text-muted-2">{{ greetingKey() | t }},</small>
+    <strong class="ms-1">{{ auth.user()?.username }}</strong>
+  </div>
+
+  @if (auth.hasRole('Admin', 'Doctor', 'Receptionist', 'Nurse')) {
+    <form class="search-input topbar-search d-none d-md-block" (ngSubmit)="doSearch()">
+      <i class="bi bi-search"></i>
+      <input class="form-control" id="global-search" name="search" [(ngModel)]="search" [placeholder]="'layout.search' | t" autocomplete="off" />
+      <kbd class="d-none d-lg-inline">↵</kbd>
+    </form>
+  }
+
+  <div class="ms-auto d-flex align-items-center gap-2">
+    <!-- Public Website Home -->
+    <a routerLink="/home" class="btn btn-sm btn-soft-primary rounded-pill d-inline-flex align-items-center gap-1 px-2 px-sm-3" [title]="i18n.isBangla() ? 'হোমপেজ' : 'Website'">
+      <i class="bi bi-globe2"></i>
+      <span class="d-none d-sm-inline">{{ i18n.isBangla() ? 'হোমপেজ' : 'Website' }}</span>
+    </a>
+
+    <!-- Language -->
+    <div class="lang-switch" role="group" [attr.aria-label]="'layout.language' | t">
+      <button type="button" id="btn-lang-en" [class.active]="i18n.lang() === 'en'" (click)="i18n.setLang('en')">EN</button>
+      <button type="button" id="btn-lang-bn" [class.active]="i18n.lang() === 'bn'" (click)="i18n.setLang('bn')">বাং</button>
+    </div>
+
+    <!-- Theme -->
+    <button class="btn btn-icon btn-soft-secondary theme-btn" id="btn-theme" (click)="theme.toggle()"
+            [title]="(theme.mode() === 'dark' ? 'layout.lightMode' : 'layout.darkMode') | t">
+      <i class="bi" [class.bi-moon-stars-fill]="theme.mode() === 'light'" [class.bi-sun-fill]="theme.mode() === 'dark'"></i>
+    </button>
+
+    <!-- Notifications Bell -->
+    <div class="position-relative">
+      <button class="btn btn-icon btn-soft-secondary" id="btn-notifications"
+              (click)="toggle('notif', $event)"
+              [title]="'layout.notifications' | t"
+              [attr.aria-label]="'layout.notifications' | t">
+        <i class="bi bi-bell" [class.ring]="unread() > 0"></i>
+        @if (unread() > 0) {
+          <span class="notif-dot">{{ (unread() > 99 ? '99+' : unread()) | bnNum }}</span>
+        }
+      </button>
+
+      @if (openMenu() === 'notif') {
+        <div class="dropdown-menu show dropdown-menu-end notif-menu" (click)="$event.stopPropagation()">
+          <!-- Dropdown header -->
+          <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+            <span class="fw-semibold">{{ 'layout.notifications' | t }}
+              @if (unread() > 0) {
+                <span class="badge bg-danger rounded-pill ms-1" style="font-size:0.65rem">{{ unread() | bnNum }}</span>
+              }
+            </span>
+            @if (unread() > 0) {
+              <button class="btn btn-link btn-sm p-0 text-muted" (click)="markAllRead($event)" title="Mark all as read">
+                <i class="bi bi-check2-all me-1"></i><span style="font-size:0.75rem">All read</span>
+              </button>
+            }
+          </div>
+
+          <!-- Loading state -->
+          @if (loadingNotifs()) {
+            <div class="text-center py-4">
+              <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+            </div>
+          }
+
+          <!-- Notification items -->
+          @if (!loadingNotifs()) {
+            @for (n of notifications(); track n.notificationId) {
+              <button class="dropdown-item notif-item" [class.unread]="!n.isRead" (click)="openNotification(n)">
+                <span class="notif-ic">
+                  <i class="bi" [class]="typeIcon(n.type)"></i>
+                </span>
+                <span class="flex-grow-1 text-wrap">
+                  <span class="d-block fw-semibold small">{{ n.title }}</span>
+                  <span class="d-block small text-muted-2 notif-msg">{{ msg(n) }}</span>
+                  <span class="d-block text-muted-2" style="font-size:.7rem">
+                    <i class="bi bi-clock me-1"></i>{{ n.createdAt | date:'short' }}
+                  </span>
+                </span>
+                @if (!n.isRead) {
+                  <span class="notif-unread-dot flex-shrink-0"></span>
+                }
+              </button>
+            } @empty {
+              <div class="text-center text-muted-2 small py-4">
+                <i class="bi bi-bell-slash fs-3 d-block mb-1"></i>{{ 'layout.noNotifications' | t }}
+              </div>
+            }
+          }
+
+          <div class="dropdown-divider"></div>
+          <a class="dropdown-item text-center small fw-semibold text-primary"
+             routerLink="/notifications" (click)="openMenu.set(null)">
+            <i class="bi bi-arrow-right-circle me-1"></i>{{ 'layout.viewAll' | t }}
+          </a>
+        </div>
+      }
+    </div>
+
+    <!-- User Menu -->
+    <div class="position-relative">
+      <button class="user-btn" id="btn-user-menu" (click)="toggle('user', $event)">
+        <span class="avatar avatar-sm">{{ userInitials() }}</span>
+        <span class="d-none d-sm-flex flex-column text-start lh-sm">
+          <span class="fw-semibold small">{{ auth.user()?.username }}</span>
+          <span class="text-muted-2" style="font-size: .72rem">{{ ('roles.' + auth.primaryRole()) | t }}</span>
+        </span>
+        <i class="bi bi-chevron-down small text-muted-2 d-none d-sm-inline"></i>
+      </button>
+      @if (openMenu() === 'user') {
+        <div class="dropdown-menu show dropdown-menu-end user-menu" (click)="$event.stopPropagation()">
+          <div class="px-3 py-2">
+            <div class="fw-semibold">{{ auth.user()?.username }}</div>
+            <div class="small text-muted-2">{{ auth.user()?.email }}</div>
+          </div>
+          <div class="dropdown-divider"></div>
+          <a class="dropdown-item" routerLink="/profile" (click)="openMenu.set(null)"><i class="bi bi-person me-2"></i>{{ 'layout.myProfile' | t }}</a>
+          <a class="dropdown-item" routerLink="/notifications" (click)="openMenu.set(null)">
+            <i class="bi bi-bell me-2"></i>{{ 'layout.notifications' | t }}
+            @if (unread() > 0) {
+              <span class="badge bg-danger rounded-pill ms-1">{{ unread() }}</span>
+            }
+          </a>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item text-danger" id="btn-logout" (click)="logout()"><i class="bi bi-box-arrow-right me-2"></i>{{ 'layout.logout' | t }}</button>
+        </div>
+      }
+    </div>
+  </div>
+</header>
